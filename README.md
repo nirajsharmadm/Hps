@@ -1,3 +1,12 @@
-# Hind Public School
+# Hind Public School — client preview
 
-Client demonstration website. All photographs and unverified school details are illustrative. The demo management portal stores fictional content locally in the browser; it is not an authenticated production backend.
+Next.js static export, React, TypeScript, Tailwind, Motion and GSAP. Public website and separate /admin/ demo. All photos are AI-generated illustrations; proposed branding, dates and academic themes require school approval. No claims of affiliation, results or actual facilities.
+
+## Run
+`npm ci`, `npm run dev`. For the GitHub Pages build: `NEXT_PUBLIC_BASE_PATH=/Hps npm run build`. Run browser tests using `npx playwright install chromium` and `npm test` after that build (or set CHROMIUM_PATH to an installed Chromium).
+
+## GitHub Pages
+In Settings → Pages choose GitHub Actions as source, then run the Build, test and deploy preview workflow. Public preview path /Hps/; management demo /Hps/admin/.
+
+## Data and production readiness
+Demo uses browser localStorage only, with no real authentication, database, uploads or network submissions. Use fictional names; notices and homepage edits are visible only in the same browser. Production requires school-approved content, licensed/approved images, real admission contacts, authentication and authorization, storage/database, privacy safeguards and a live enquiry delivery system. The class options are sample only.
