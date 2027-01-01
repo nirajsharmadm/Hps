@@ -1,15 +1,14 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {motion,useReducedMotion} from 'motion/react';
-import {ArrowUpRight,ArrowRight,BookOpen,GraduationCap,MapPin,Menu,X,Sparkles,Calendar,Globe,Palette,Pause,Play,CheckCircle2} from 'lucide-react';
+import {ArrowUpRight,ArrowRight,BookOpen,GraduationCap,MapPin,Menu,X,Sparkles,Calendar,Globe,Palette,CheckCircle2} from 'lucide-react';
 import {base,defaults,read,save,Content} from './data';
 
 export default function Home(){
  const [hi,setHi]=useState(false),[open,setOpen]=useState(false),[data,setData]=useState<Content>(defaults),[sent,setSent]=useState(false),[light,setLight]=useState<number|null>(null);
  const reduce=useReducedMotion();
- const [videoEnabled,setVideoEnabled]=useState(false),[paused,setPaused]=useState(false),[scrolled,setScrolled]=useState(false);
+ const [scrolled,setScrolled]=useState(false);
  useEffect(()=>{const sync=()=>setScrolled(window.scrollY>12);sync();window.addEventListener('scroll',sync,{passive:true});return()=>window.removeEventListener('scroll',sync)},[]);
- useEffect(()=>{const preference=window.matchMedia('(prefers-reduced-motion: reduce)');const sync=()=>setVideoEnabled(!preference.matches);sync();preference.addEventListener('change',sync);return()=>preference.removeEventListener('change',sync)},[]);
  useEffect(()=>{const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setOpen(false)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[]);
  const t=(en:string,h:string)=>hi?h:en;
  useEffect(()=>{const sync=()=>setData(read());sync();window.addEventListener('storage',sync);window.addEventListener('hps-update',sync);return()=>{window.removeEventListener('storage',sync);window.removeEventListener('hps-update',sync)}},[]);
@@ -27,10 +26,9 @@ export default function Home(){
  </div></header>
  <main id="home"><section className="editorial-hero" aria-labelledby="hero-title">
  <div className="editorial-hero-poster" aria-hidden="true"/>
- {videoEnabled&&!paused&&<video className="editorial-video" aria-hidden="true" autoPlay muted loop playsInline preload="none" poster={base+'/images/hero-landscape.webp'}><source src={base+'/videos/hero-landscape.mp4'} type="video/mp4"/></video>}
  <div className="editorial-scrim" aria-hidden="true"/>
  <div className="editorial-copy"><h1 id="hero-title"><em>{hi?data.headlineHi:data.headline}</em></h1><p>{t('A vision for thoughtful education, confident learners and a childhood filled with possibility.','विचारशील शिक्षा, आत्मविश्वासी विद्यार्थियों और संभावनाओं से भरे बचपन की एक परिकल्पना।')}</p><a className="editorial-pill editorial-hero-cta" href="#admissions">{t('Explore admissions','प्रवेश की जानकारी')}</a></div>
- <div className="editorial-hero-meta"><span>{t('Illustrative school preview · Lucknow','विद्यालय का प्रतीकात्मक नमूना · लखनऊ')}</span>{videoEnabled&&<button type="button" className="editorial-video-toggle" aria-label={paused?t('Play background video','पृष्ठभूमि वीडियो चलाएँ'):t('Pause background video','पृष्ठभूमि वीडियो रोकें')} onClick={()=>setPaused(!paused)}>{paused?<Play size={16} aria-hidden="true"/>:<Pause size={16} aria-hidden="true"/>}</button>}</div>
+ <div className="editorial-hero-meta"><span>{t('Illustrative school preview · Lucknow','विद्यालय का प्रतीकात्मक नमूना · लखनऊ')}</span></div>
  </section>
  <section className="admission-strip"><div><Sparkles size={25}/><div><strong>{data.admissions?t('Admissions preview 2027–28','प्रवेश नमूना 2027–28'):t('Admission information','प्रवेश जानकारी')}</strong><p>{t('Discover the proposed admission experience. Dates subject to school approval.','प्रस्तावित प्रवेश प्रक्रिया देखें। तिथियाँ विद्यालय की पुष्टि पर निर्भर हैं।')}</p></div></div><a href="#admissions">{t('Start an enquiry','पूछताछ शुरू करें')} <ArrowRight size={18}/></a></section>
  <section id="about" className="section about"><motion.div {...reveal} className="image-wrap"><div role="img" aria-label={t('Illustrative classroom','प्रतीकात्मक कक्षा')} className="scene scene-1"/><span>{t('Illustrative photograph','प्रतीकात्मक चित्र')}</span></motion.div><motion.div {...reveal}><div className="kicker">{t('A school for tomorrow','कल के लिए विद्यालय')}</div><h2>{t('Every child deserves room to grow.','हर बच्चे को आगे बढ़ने का अवसर मिलना चाहिए।')}</h2><p>{t('Hind Public School is located in New Gadaura, Mansarovar Yojana, Amausi, Lucknow. This proposed digital campus brings the school community closer, making information and admission enquiries easy to access.','हिंद पब्लिक स्कूल न्यू गडौरा, मानसरोवर योजना, अमौसी, लखनऊ में स्थित है। यह प्रस्तावित डिजिटल परिसर विद्यालय की जानकारी और प्रवेश पूछताछ को सुलभ बनाता है।')}</p><a className="text-link" href="#academics">{t('Explore learning','शिक्षा के बारे में')} <ArrowRight size={18}/></a></motion.div></section>

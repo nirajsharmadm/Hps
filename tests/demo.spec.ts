@@ -14,7 +14,7 @@ test('public website and browser-local admin round trip',async({page},testInfo)=
  await page.getByRole('link',{name:'View public website'}).click();await expect(page.getByRole('heading',{level:1})).toHaveText('Learning for tomorrow.');await expect(page.getByText('Sample: Test notice')).toBeVisible();expect(errors).toEqual([]);expect(failures).toEqual([]);
 });
 
-test('editorial hero responsiveness, video controls and font loading',async({page},testInfo)=>{
+test('editorial hero responsiveness, smooth camera and font loading',async({page},testInfo)=>{
  await page.goto('./');
  const hero=page.locator('.editorial-hero'); const h1=hero.getByRole('heading',{level:1});
  await expect(h1).toBeVisible();
@@ -28,12 +28,17 @@ test('editorial hero responsiveness, video controls and font loading',async({pag
  expect(await page.evaluate(()=>document.fonts.check('80px "Instrument Serif"')&&document.fonts.check('18px Inter'))).toBe(true);
  await expect(hero.getByRole('link',{name:'Explore admissions'})).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- const video=hero.locator('video');await expect(video).toHaveCount(1);
- await expect.poll(()=>video.evaluate(v=>{const el=v as HTMLVideoElement;return el.readyState>=2&&!el.paused})).toBe(true);
- await expect.poll(()=>video.evaluate(v=>{const el=v as HTMLVideoElement;return {width:el.videoWidth,height:el.videoHeight}})).toEqual({width:1920,height:1080});
- await hero.getByRole('button',{name:'Pause background video'}).click();await expect(video).toHaveCount(0);
- await hero.getByRole('button',{name:'Play background video'}).click();await expect(video).toHaveCount(1);
- await page.emulateMedia({reducedMotion:'reduce'});await expect(video).toHaveCount(0);
+ const camera=hero.locator('.editorial-hero-poster');
+ await expect(camera).toHaveCSS('animation-name','editorial-camera');
+ await expect(camera).toHaveCSS('animation-duration','24s');
+ await expect(camera).toHaveCSS('animation-timing-function','ease-in-out');
+ await expect(camera).toHaveCSS('animation-direction','alternate');
+ await expect(camera).toHaveCSS('animation-iteration-count','infinite');
+ const initial=await camera.evaluate(el=>getComputedStyle(el).transform);
+ await expect.poll(()=>camera.evaluate(el=>getComputedStyle(el).transform)).not.toBe(initial);
+ await expect(hero.locator('video')).toHaveCount(0);
+ await expect(hero.locator('.editorial-video-toggle')).toHaveCount(0);
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(camera).toHaveCSS('animation-name','none');await expect(camera).toHaveCSS('transform','none');
  await expect(h1).toHaveCSS('animation-name','none');
  await hero.getByRole('link',{name:'Explore admissions'}).click();await expect(page).toHaveURL(/#admissions$/);await expect(page.locator('.editorial-header')).toHaveClass(/is-scrolled/);
 });
