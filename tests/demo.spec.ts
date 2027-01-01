@@ -30,10 +30,17 @@ test('editorial hero responsiveness, smooth camera and font loading',async({page
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const camera=hero.locator('.editorial-hero-poster');
  await expect(camera).toHaveCSS('animation-name','editorial-camera');
- await expect(camera).toHaveCSS('animation-duration','24s');
+ await expect(camera).toHaveCSS('animation-duration','7s');
  await expect(camera).toHaveCSS('animation-timing-function','ease-in-out');
  await expect(camera).toHaveCSS('animation-direction','alternate');
  await expect(camera).toHaveCSS('animation-iteration-count','infinite');
+ await expect(camera).toHaveCSS('background-image',testInfo.project.name==='mobile'?/hero-landscape(?!-[48]k)[^/]*\.webp/:/hero-landscape-4k[^/]*\.webp/);
+ if(testInfo.project.name==='desktop'){
+  await page.setViewportSize({width:1920,height:1080});
+  await expect(camera).toHaveCSS('background-image',/hero-landscape-8k[^/]*\.webp/);
+  const dimensions=await camera.evaluate(async el=>{const src=getComputedStyle(el).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];if(!src)throw new Error('No hero background');const img=new Image();img.src=src;await img.decode();return {width:img.naturalWidth,height:img.naturalHeight}});
+  expect(dimensions).toEqual({width:7680,height:4320});
+ }
  const initial=await camera.evaluate(el=>getComputedStyle(el).transform);
  await expect.poll(()=>camera.evaluate(el=>getComputedStyle(el).transform)).not.toBe(initial);
  await expect(hero.locator('video')).toHaveCount(0);
