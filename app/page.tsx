@@ -7,7 +7,8 @@ import {base,defaults,read,save,Content} from './data';
 export default function Home(){
  const [hi,setHi]=useState(false),[open,setOpen]=useState(false),[data,setData]=useState<Content>(defaults),[sent,setSent]=useState(false),[light,setLight]=useState<number|null>(null);
  const reduce=useReducedMotion();
- const [videoEnabled,setVideoEnabled]=useState(false),[paused,setPaused]=useState(false);
+ const [videoEnabled,setVideoEnabled]=useState(false),[paused,setPaused]=useState(false),[scrolled,setScrolled]=useState(false);
+ useEffect(()=>{const sync=()=>setScrolled(window.scrollY>12);sync();window.addEventListener('scroll',sync,{passive:true});return()=>window.removeEventListener('scroll',sync)},[]);
  useEffect(()=>{const preference=window.matchMedia('(prefers-reduced-motion: reduce)');const sync=()=>setVideoEnabled(!preference.matches);sync();preference.addEventListener('change',sync);return()=>preference.removeEventListener('change',sync)},[]);
  useEffect(()=>{const close=(event:KeyboardEvent)=>{if(event.key==='Escape')setOpen(false)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[]);
  const t=(en:string,h:string)=>hi?h:en;
@@ -19,14 +20,14 @@ export default function Home(){
  const scenes=[t('Campus experience','विद्यालय का अनुभव'),t('Learning together','साथ मिलकर सीखना'),t('Activities and friendships','गतिविधियाँ और मित्रता')];
  const reveal={initial:reduce?false:{opacity:0,y:25},whileInView:{opacity:1,y:0},viewport:{once:true,amount:.15},transition:{duration:.6}};
  return <>
- <header className="editorial-header"><div className="editorial-nav-inner">
+ <header className={scrolled?'editorial-header is-scrolled':'editorial-header'}><div className="editorial-nav-inner">
  <a className="editorial-brand" href="#home" aria-label={t('Hind Public School home','हिंद पब्लिक स्कूल मुख्य पृष्ठ')}>{t('Hind Public School','हिंद पब्लिक स्कूल')}</a>
  <nav id="school-navigation" aria-label={t('Main navigation','मुख्य नेविगेशन')} className={open?'editorial-nav open':'editorial-nav'}>{nav.map(([id,label])=><a key={id} href={'#'+id} onClick={()=>setOpen(false)}>{label}</a>)}</nav>
  <div className="editorial-actions"><button type="button" className="editorial-language" aria-label="Switch language" onClick={()=>setHi(!hi)}><Globe size={17} aria-hidden="true"/>{hi?'EN':'हिंदी'}</button><a className="editorial-pill editorial-nav-cta" href="#admissions">{t('Admissions','प्रवेश')}</a><button type="button" className="editorial-menu" aria-label="Toggle menu" aria-expanded={open} aria-controls="school-navigation" onClick={()=>setOpen(!open)}>{open?<X aria-hidden="true"/>:<Menu aria-hidden="true"/>}</button></div>
  </div></header>
  <main id="home"><section className="editorial-hero" aria-labelledby="hero-title">
  <div className="editorial-hero-poster" aria-hidden="true"/>
- {videoEnabled&&!paused&&<video className="editorial-video" aria-hidden="true" autoPlay muted loop playsInline preload="none" poster={base+'/images/hero-hd.webp'}><source src={base+'/videos/hero-hd.mp4'} type="video/mp4"/></video>}
+ {videoEnabled&&!paused&&<video className="editorial-video" aria-hidden="true" autoPlay muted loop playsInline preload="none" poster={base+'/images/hero-landscape.webp'}><source src={base+'/videos/hero-landscape.mp4'} type="video/mp4"/></video>}
  <div className="editorial-scrim" aria-hidden="true"/>
  <div className="editorial-copy"><h1 id="hero-title"><em>{hi?data.headlineHi:data.headline}</em></h1><p>{t('A vision for thoughtful education, confident learners and a childhood filled with possibility.','विचारशील शिक्षा, आत्मविश्वासी विद्यार्थियों और संभावनाओं से भरे बचपन की एक परिकल्पना।')}</p><a className="editorial-pill editorial-hero-cta" href="#admissions">{t('Explore admissions','प्रवेश की जानकारी')}</a></div>
  <div className="editorial-hero-meta"><span>{t('Illustrative school preview · Lucknow','विद्यालय का प्रतीकात्मक नमूना · लखनऊ')}</span>{videoEnabled&&<button type="button" className="editorial-video-toggle" aria-label={paused?t('Play background video','पृष्ठभूमि वीडियो चलाएँ'):t('Pause background video','पृष्ठभूमि वीडियो रोकें')} onClick={()=>setPaused(!paused)}>{paused?<Play size={16} aria-hidden="true"/>:<Pause size={16} aria-hidden="true"/>}</button>}</div>

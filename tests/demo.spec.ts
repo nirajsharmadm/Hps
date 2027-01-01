@@ -1,8 +1,8 @@
 import {test,expect} from '@playwright/test';
 test('public website and browser-local admin round trip',async({page},testInfo)=>{
  const errors:string[]=[]; page.on('pageerror',e=>errors.push(e.message));const failures:string[]=[];page.on('response',r=>{if(r.status()>=400)failures.push(r.url())});
- await page.goto('./');await expect(page.getByRole('heading',{level:1})).toHaveText('Where young minds meet endless possibilities.');
- await page.getByRole('button',{name:'Switch language'}).click();await expect(page.getByRole('heading',{level:1})).toHaveText('जहाँ नन्हे मन असीम संभावनाओं से मिलते हैं।');await page.getByRole('button',{name:'Switch language'}).click();
+ await page.goto('./');await expect(page.getByRole('heading',{level:1})).toHaveText('Where young minds grow.');
+ await page.getByRole('button',{name:'Switch language'}).click();await expect(page.getByRole('heading',{level:1})).toHaveText('जहाँ नन्हे मन आगे बढ़ते हैं।');await page.getByRole('button',{name:'Switch language'}).click();
  if(testInfo.project.name!=='desktop'){await page.getByRole('button',{name:'Toggle menu'}).click();await page.getByRole('link',{name:'Academics',exact:true}).click()}
  await page.getByRole('button',{name:/Campus experience/}).click();await expect(page.getByRole('dialog')).toBeVisible();await page.getByRole('button',{name:'Close image'}).click();
  await page.getByLabel('Fictional parent name').fill('Test Parent');await page.getByLabel('Preferred class (sample)').selectOption('Class 3');await page.getByRole('button',{name:'Submit demo enquiry'}).click();await expect(page.getByRole('status')).toContainText('Saved');
@@ -18,6 +18,8 @@ test('editorial hero responsiveness, video controls and font loading',async({pag
  await page.goto('./');
  const hero=page.locator('.editorial-hero'); const h1=hero.getByRole('heading',{level:1});
  await expect(h1).toBeVisible();
+ await expect(page.locator('.editorial-header')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ expect(await h1.evaluate(el=>el.getBoundingClientRect().top/window.innerHeight)).toBeLessThan(0.36);
  await page.evaluate(()=>document.fonts.ready);
  const style=await h1.evaluate(el=>{const c=getComputedStyle(el);return {size:c.fontSize,spacing:c.letterSpacing,line:c.lineHeight,font:c.fontFamily}});
  expect(style.size).toBe(testInfo.project.name==='mobile'?'48px':'80px');
@@ -33,5 +35,5 @@ test('editorial hero responsiveness, video controls and font loading',async({pag
  await hero.getByRole('button',{name:'Play background video'}).click();await expect(video).toHaveCount(1);
  await page.emulateMedia({reducedMotion:'reduce'});await expect(video).toHaveCount(0);
  await expect(h1).toHaveCSS('animation-name','none');
- await hero.getByRole('link',{name:'Explore admissions'}).click();await expect(page).toHaveURL(/#admissions$/);
+ await hero.getByRole('link',{name:'Explore admissions'}).click();await expect(page).toHaveURL(/#admissions$/);await expect(page.locator('.editorial-header')).toHaveClass(/is-scrolled/);
 });
