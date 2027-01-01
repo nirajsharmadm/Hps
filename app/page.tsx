@@ -26,7 +26,7 @@ export default function Home(){
  </div></header>
  <main id="home"><section className="editorial-hero" aria-labelledby="hero-title">
  <div className="editorial-hero-poster" aria-hidden="true"/>
- {videoEnabled&&!paused&&<video className="editorial-video" aria-hidden="true" autoPlay muted loop playsInline preload="none" poster={base+'/images/campus.webp'}><source src={base+'/videos/hero.mp4'} type="video/mp4"/></video>}
+ {videoEnabled&&!paused&&<video className="editorial-video" aria-hidden="true" autoPlay muted loop playsInline preload="none" poster={base+'/images/hero-hd.webp'}><source src={base+'/videos/hero-hd.mp4'} type="video/mp4"/></video>}
  <div className="editorial-scrim" aria-hidden="true"/>
  <div className="editorial-copy"><h1 id="hero-title"><em>{hi?data.headlineHi:data.headline}</em></h1><p>{t('A vision for thoughtful education, confident learners and a childhood filled with possibility.','विचारशील शिक्षा, आत्मविश्वासी विद्यार्थियों और संभावनाओं से भरे बचपन की एक परिकल्पना।')}</p><a className="editorial-pill editorial-hero-cta" href="#admissions">{t('Explore admissions','प्रवेश की जानकारी')}</a></div>
  <div className="editorial-hero-meta"><span>{t('Illustrative school preview · Lucknow','विद्यालय का प्रतीकात्मक नमूना · लखनऊ')}</span>{videoEnabled&&<button type="button" className="editorial-video-toggle" aria-label={paused?t('Play background video','पृष्ठभूमि वीडियो चलाएँ'):t('Pause background video','पृष्ठभूमि वीडियो रोकें')} onClick={()=>setPaused(!paused)}>{paused?<Play size={16} aria-hidden="true"/>:<Pause size={16} aria-hidden="true"/>}</button>}</div>

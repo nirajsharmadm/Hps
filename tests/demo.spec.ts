@@ -28,6 +28,7 @@ test('editorial hero responsiveness, video controls and font loading',async({pag
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const video=hero.locator('video');await expect(video).toHaveCount(1);
  await expect.poll(()=>video.evaluate(v=>{const el=v as HTMLVideoElement;return el.readyState>=2&&!el.paused})).toBe(true);
+ await expect.poll(()=>video.evaluate(v=>{const el=v as HTMLVideoElement;return {width:el.videoWidth,height:el.videoHeight}})).toEqual({width:1920,height:1080});
  await hero.getByRole('button',{name:'Pause background video'}).click();await expect(video).toHaveCount(0);
  await hero.getByRole('button',{name:'Play background video'}).click();await expect(video).toHaveCount(1);
  await page.emulateMedia({reducedMotion:'reduce'});await expect(video).toHaveCount(0);
