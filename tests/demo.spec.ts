@@ -1,9 +1,9 @@
 import {test,expect} from '@playwright/test';
 test('public website and browser-local admin round trip',async({page},testInfo)=>{
  const errors:string[]=[]; page.on('pageerror',e=>errors.push(e.message));const failures:string[]=[];page.on('response',r=>{if(r.status()>=400)failures.push(r.url())});
- await page.goto('./');await expect(page.getByRole('heading',{level:1})).toHaveText('A brighter tomorrow starts here.');
- await page.getByRole('button',{name:'Switch language'}).click();await expect(page.getByRole('heading',{level:1})).toHaveText('उज्ज्वल भविष्य की शुरुआत यहाँ से।');await page.getByRole('button',{name:'Switch language'}).click();
- if(testInfo.project.name==='mobile'){await page.getByRole('button',{name:'Toggle menu'}).click();await page.getByRole('link',{name:'Academics',exact:true}).click()}
+ await page.goto('./');await expect(page.getByRole('heading',{level:1})).toHaveText('Where young minds meet endless possibilities.');
+ await page.getByRole('button',{name:'Switch language'}).click();await expect(page.getByRole('heading',{level:1})).toHaveText('जहाँ नन्हे मन असीम संभावनाओं से मिलते हैं।');await page.getByRole('button',{name:'Switch language'}).click();
+ if(testInfo.project.name!=='desktop'){await page.getByRole('button',{name:'Toggle menu'}).click();await page.getByRole('link',{name:'Academics',exact:true}).click()}
  await page.getByRole('button',{name:/Campus experience/}).click();await expect(page.getByRole('dialog')).toBeVisible();await page.getByRole('button',{name:'Close image'}).click();
  await page.getByLabel('Fictional parent name').fill('Test Parent');await page.getByLabel('Preferred class (sample)').selectOption('Class 3');await page.getByRole('button',{name:'Submit demo enquiry'}).click();await expect(page.getByRole('status')).toContainText('Saved');
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
@@ -12,4 +12,25 @@ test('public website and browser-local admin round trip',async({page},testInfo)=
  await page.getByRole('button',{name:'Website',exact:true}).first().click();await page.getByLabel('English headline').fill('Learning for tomorrow.');await page.getByRole('button',{name:'Save changes'}).click();
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  await page.getByRole('link',{name:'View public website'}).click();await expect(page.getByRole('heading',{level:1})).toHaveText('Learning for tomorrow.');await expect(page.getByText('Sample: Test notice')).toBeVisible();expect(errors).toEqual([]);expect(failures).toEqual([]);
+});
+
+test('editorial hero responsiveness, video controls and font loading',async({page},testInfo)=>{
+ await page.goto('./');
+ const hero=page.locator('.editorial-hero'); const h1=hero.getByRole('heading',{level:1});
+ await expect(h1).toBeVisible();
+ await page.evaluate(()=>document.fonts.ready);
+ const style=await h1.evaluate(el=>{const c=getComputedStyle(el);return {size:c.fontSize,spacing:c.letterSpacing,line:c.lineHeight,font:c.fontFamily}});
+ expect(style.size).toBe(testInfo.project.name==='mobile'?'48px':'80px');
+ expect(style.spacing).toBe('-2.46px');
+ expect(style.font).toContain('Instrument Serif');
+ expect(await page.evaluate(()=>document.fonts.check('80px "Instrument Serif"')&&document.fonts.check('18px Inter'))).toBe(true);
+ await expect(hero.getByRole('link',{name:'Explore admissions'})).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ const video=hero.locator('video');await expect(video).toHaveCount(1);
+ await expect.poll(()=>video.evaluate(v=>{const el=v as HTMLVideoElement;return el.readyState>=2&&!el.paused})).toBe(true);
+ await hero.getByRole('button',{name:'Pause background video'}).click();await expect(video).toHaveCount(0);
+ await hero.getByRole('button',{name:'Play background video'}).click();await expect(video).toHaveCount(1);
+ await page.emulateMedia({reducedMotion:'reduce'});await expect(video).toHaveCount(0);
+ await expect(h1).toHaveCSS('animation-name','none');
+ await hero.getByRole('link',{name:'Explore admissions'}).click();await expect(page).toHaveURL(/#admissions$/);
 });

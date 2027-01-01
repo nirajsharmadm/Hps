@@ -10,3 +10,6 @@ In Settings → Pages choose GitHub Actions as source, then run the Build, test 
 
 ## Data and production readiness
 Demo uses browser localStorage only, with no real authentication, database, uploads or network submissions. Use fictional names; notices and homepage edits are visible only in the same browser. Production requires school-approved content, licensed/approved images, real admission contacts, authentication and authorization, storage/database, privacy safeguards and a live enquiry delivery system. The class options are sample only.
+
+## Editorial homepage media and fonts
+The hero loop is a six-second silent zoom derived from the existing AI-generated campus illustration, not footage of the actual school. The supplied DesignerStephen art-video URL was not embedded because asset-specific permission could not be verified. Replace the local `public/videos/hero.mp4` and poster with approved school footage before production. The self-hosted Latin font subsets are Instrument Serif and Inter, distributed under their accompanying SIL Open Font License texts; Hindi uses the device's script-capable fallback. No external media or font requests are needed for the hero.
