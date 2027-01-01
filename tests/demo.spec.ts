@@ -3,7 +3,7 @@ test('public website and browser-local admin round trip',async({page},testInfo)=
  const errors:string[]=[]; page.on('pageerror',e=>errors.push(e.message));const failures:string[]=[];page.on('response',r=>{if(r.status()>=400)failures.push(r.url())});
  await page.goto('./');await expect(page.getByRole('heading',{level:1})).toHaveText('Where young minds grow.');
  await page.getByRole('button',{name:'Switch language'}).click();await expect(page.getByRole('heading',{level:1})).toHaveText('जहाँ नन्हे मन आगे बढ़ते हैं।');await page.getByRole('button',{name:'Switch language'}).click();
- if(testInfo.project.name!=='desktop'){await page.getByRole('button',{name:'Toggle menu'}).click();await page.getByRole('link',{name:'Academics',exact:true}).click()}
+ if(testInfo.project.name!=='desktop'){await page.getByRole('button',{name:'Toggle menu'}).click();await page.locator('#school-navigation').getByRole('link',{name:'Academics',exact:true}).click()}
  await page.getByRole('button',{name:/Campus experience/}).click();await expect(page.getByRole('dialog')).toBeVisible();await page.getByRole('button',{name:'Close image'}).click();
  await page.getByLabel('Fictional parent name').fill('Test Parent');await page.getByLabel('Preferred class (sample)').selectOption('Class 3');await page.getByRole('button',{name:'Submit demo enquiry'}).click();await expect(page.getByRole('status')).toContainText('Saved');
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
@@ -49,4 +49,30 @@ test('editorial hero responsiveness, smooth camera and font loading',async({page
  await page.emulateMedia({reducedMotion:'reduce'});await expect(camera).toHaveCSS('animation-name','none');await expect(camera).toHaveCSS('transform','none');
  await expect(h1).toHaveCSS('animation-name','none');
  await hero.getByRole('link',{name:'Explore admissions'}).click();await expect(page).toHaveURL(/#admissions$/);await expect(page.locator('.editorial-header')).toHaveClass(/is-scrolled/);
+});
+
+test('editorial sections, imagery and gallery keyboard access',async({page},testInfo)=>{
+ await page.goto('./');
+ await page.evaluate(()=>document.fonts.ready);
+ for(const id of ['about','academics','campus','notices','admissions']){
+  const section=page.locator('#'+id);await expect(section).toBeVisible();
+  const heading=section.getByRole('heading',{level:2});await expect(heading).toHaveCSS('font-family',/Instrument Serif/);
+  await expect(heading).toHaveCSS('font-weight','400');
+  await section.scrollIntoViewIfNeeded();
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ }
+ await expect(page.locator('.enquiry-submit')).toHaveCSS('background-color','rgb(0, 0, 0)');
+ await expect(page.locator('.editorial-footer')).toBeVisible();
+ const images=await page.locator('.gallery-item .scene').evaluateAll(async els=>Promise.all(els.map(async el=>{
+  const src=getComputedStyle(el).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
+  if(!src)return false;const img=new Image();img.src=src;await img.decode();return img.naturalWidth>0&&img.naturalHeight>0;
+ })));
+ expect(images).toEqual([true,true,true]);
+ const button=page.getByRole('button',{name:/Campus experience/});await button.click();
+ await expect(page.getByRole('dialog')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Close image'})).toBeFocused();
+ await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);await expect(button).toBeFocused();
+ await page.getByRole('button',{name:'Switch language'}).click();
+ await expect(page.locator('#academics').getByRole('heading',{level:2})).toHaveText('सीखें। खोजें। आगे बढ़ें।');
+ await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
